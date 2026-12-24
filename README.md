@@ -10,7 +10,7 @@ React + TypeScript · Express + TypeScript · PostgreSQL + Prisma.
 
 ## Arayüz
 
-**shadcn/ui** · Taş ve kiremit tonları, koyu proje şeridi ve Kanban sütunları. Tema sınırları ve doğrulama notları: [Arayüz sistemi](docs/ui.md).
+**shadcn/ui** · Taş ve kiremit tonları, koyu proje şeridi, tek araç çubuğu (pano, arama, öncelik süzgeci, ilerleme) ve Kanban sütunları. Tema sınırları ve doğrulama notları: [Arayüz sistemi](docs/ui.md).
 
 ## Özellikler
 
@@ -18,7 +18,7 @@ React + TypeScript · Express + TypeScript · PostgreSQL + Prisma.
 - Kart oluşturma, düzenleme, silme
 - Sürükle bırak: sütuna bırakılan kart sona, bir kartın üstüne bırakılan kart onun önüne geçer; klavye için kart ayrıntısında sütun seçimi
 - Kart sırası veritabanında tutulur; taşıma pano satır kilidi altında tek transaction'da yapılır
-- Etiket, görevli, öncelik, son tarih ve arama
+- Etiket, görevli, öncelik, son tarih; arama ve öncelik filtresi
 - Pano bazında ilerleme özeti
 
 ## Yerel kurulum
