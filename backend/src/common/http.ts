@@ -21,16 +21,14 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _req, res, _ne
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
     const status =
       error.code === 'P2025' ? 404 : ['P2002', 'P2034', 'P2003'].includes(error.code) ? 409 : 500;
-    res
-      .status(status)
-      .json({
-        error:
-          status === 404
-            ? 'Kayıt bulunamadı.'
-            : status === 409
-              ? 'Kayıt değişti veya işlem çakıştı. Yeniden deneyin.'
-              : 'Veritabanı işlemi tamamlanamadı.',
-      });
+    res.status(status).json({
+      error:
+        status === 404
+          ? 'Kayıt bulunamadı.'
+          : status === 409
+            ? 'Kayıt değişti veya işlem çakıştı. Yeniden deneyin.'
+            : 'Veritabanı işlemi tamamlanamadı.',
+    });
     return;
   }
   if (error && typeof error === 'object' && 'status' in error && error.status === 413) {
