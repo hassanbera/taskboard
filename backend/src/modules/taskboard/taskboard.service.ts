@@ -14,8 +14,12 @@ export const taskboardService = {
     return repo.addColumn(boardId, name);
   },
   async createCard(input: CardInput) {
-    if (!(await repo.column(input.columnId))) throw new HttpError(404, 'Sütun bulunamadı.');
-    return repo.createCard({ ...input, dueDate: input.dueDate ? new Date(input.dueDate) : null });
+    const column = await repo.column(input.columnId);
+    if (!column) throw new HttpError(404, 'Sütun bulunamadı.');
+    return repo.createCard(column.boardId, {
+      ...input,
+      dueDate: input.dueDate ? new Date(input.dueDate) : null,
+    });
   },
   updateCard: (id: string, input: CardUpdate) =>
     repo.updateCard(id, {
@@ -23,12 +27,14 @@ export const taskboardService = {
       dueDate:
         input.dueDate === undefined ? undefined : input.dueDate ? new Date(input.dueDate) : null,
     }),
-  async moveCard(id: string, columnId: string) {
+  async moveCard(id: string, columnId: string, index?: number) {
     const [card, column] = await Promise.all([repo.card(id), repo.column(columnId)]);
     if (!card || !column) throw new HttpError(404, 'Kart veya sütun bulunamadı.');
     if (card.column.boardId !== column.boardId)
       throw new HttpError(400, 'Kart yalnızca kendi panosunda taşınabilir.');
-    return repo.updateCard(id, { columnId });
+    const moved = await repo.moveCard(column.boardId, id, columnId, index);
+    if (!moved) throw new HttpError(404, 'Kart veya sütun bulunamadı.');
+    return moved;
   },
   deleteCard: repo.deleteCard,
 };

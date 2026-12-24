@@ -56,7 +56,6 @@ export function Shell({
 }: {
   children: ReactNode;
   title: string;
-  active: string;
   subtitle: string;
   actions?: ReactNode;
 }) {

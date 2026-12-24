@@ -70,9 +70,13 @@ export default function App() {
       setBusy(false);
     }
   }
-  async function move(cardId: string, columnId: string) {
+  // Without a position the card goes to the end of the column.
+  async function move(cardId: string, columnId: string, position?: number) {
     await mutate(() =>
-      api('/cards/' + cardId + '/move', { method: 'PATCH', body: JSON.stringify({ columnId }) }),
+      api('/cards/' + cardId + '/move', {
+        method: 'PATCH',
+        body: JSON.stringify({ columnId, position }),
+      }),
     );
   }
   async function submit(e: FormEvent<HTMLFormElement>) {
@@ -130,7 +134,6 @@ export default function App() {
   return (
     <Shell
       title="Görev panosu"
-      active="Panolar"
       subtitle="İşleri görünür kıl. Bir sonraki adıma odaklan."
       actions={
         <UiButton className="primary" onClick={() => setModal('board')}>
@@ -245,6 +248,15 @@ export default function App() {
                         className="task-card"
                         draggable={!busy}
                         onDragStart={(e) => e.dataTransfer.setData('text/plain', card.id)}
+                        onDrop={(e) => {
+                          // Dropping on a card inserts the dragged card before it.
+                          e.preventDefault();
+                          e.stopPropagation();
+                          const id = e.dataTransfer.getData('text/plain');
+                          if (id === card.id || busy || !all.some((c) => c.id === id)) return;
+                          const others = column.cards.filter((c) => c.id !== id);
+                          void move(id, column.id, others.indexOf(card));
+                        }}
                         onClick={() => {
                           setEditing(card);
                           setModal('card');

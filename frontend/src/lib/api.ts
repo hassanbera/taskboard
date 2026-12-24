@@ -14,11 +14,9 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
 export function message(error: unknown) {
   return error instanceof Error ? error.message : 'İşlem tamamlanamadı.';
 }
+// A due date is a calendar day stored as UTC midnight; formatting it in the viewer's zone
+// would show the previous day west of UTC.
 export const date = (value: string) =>
-  new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium' }).format(new Date(value));
-export const money = (cents: number) =>
-  new Intl.NumberFormat('tr-TR', {
-    style: 'currency',
-    currency: 'TRY',
-    maximumFractionDigits: 2,
-  }).format(cents / 100);
+  new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(value),
+  );

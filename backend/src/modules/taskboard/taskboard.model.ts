@@ -23,5 +23,10 @@ export const cardInput = z.object({
   columnId: id,
 });
 export const cardUpdate = z.object(fields).partial();
+// position is the index in the target column once the card itself is taken out; omitted = end.
+export const moveInput = z.object({
+  columnId: id,
+  position: z.number().int().min(0).optional(),
+});
 export type CardInput = z.infer<typeof cardInput>;
 export type CardUpdate = z.infer<typeof cardUpdate>;

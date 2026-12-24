@@ -34,10 +34,12 @@ model Card {
   label       String    @default("Genel") @db.VarChar(30)
   priority    String    @default("NORMAL") @db.VarChar(10)
   dueDate     DateTime? @db.Date
+  position    Int
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   columnId    String    @db.Uuid
   column      Column    @relation(fields: [columnId], references: [id], onDelete: Cascade)
 
-  @@index([columnId, createdAt])
+  // DEFERRABLE INITIALLY DEFERRED in the migration; Prisma's schema cannot express that.
+  @@unique([columnId, position])
 }

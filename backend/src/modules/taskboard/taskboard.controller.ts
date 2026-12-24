@@ -1,7 +1,13 @@
 import type { Request, Response } from 'express';
-import { z } from 'zod';
 import { taskboardService as service } from './taskboard.service.js';
-import { id, boardInput, columnInput, cardInput, cardUpdate } from './taskboard.model.js';
+import {
+  id,
+  boardInput,
+  columnInput,
+  cardInput,
+  cardUpdate,
+  moveInput,
+} from './taskboard.model.js';
 export const controller = {
   async list(_req: Request, res: Response) {
     res.json({ data: await service.list() });
@@ -26,8 +32,10 @@ export const controller = {
     });
   },
   async move(req: Request, res: Response) {
-    const data = z.object({ columnId: id }).parse(req.body);
-    res.json({ data: await service.moveCard(id.parse(req.params.id), data.columnId) });
+    const data = moveInput.parse(req.body);
+    res.json({
+      data: await service.moveCard(id.parse(req.params.id), data.columnId, data.position),
+    });
   },
   async remove(req: Request, res: Response) {
     await service.deleteCard(id.parse(req.params.id));

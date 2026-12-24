@@ -7,6 +7,7 @@ export interface Card {
   priority: 'LOW' | 'NORMAL' | 'HIGH';
   dueDate: string | null;
   columnId: string;
+  position: number;
 }
 export interface Column {
   id: string;
