@@ -2,7 +2,7 @@
 
 Fikirden tamamlanana. Sade ve bağımsız bir Kanban uygulaması.
 
-React + TypeScript · Express + TypeScript · PostgreSQL + Prisma. Next.js içermez.
+React + TypeScript · Express + TypeScript · PostgreSQL + Prisma.
 
 ![Masaüstü görünümü](docs/desktop.png)
 
@@ -16,7 +16,8 @@ React + TypeScript · Express + TypeScript · PostgreSQL + Prisma. Next.js içer
 
 - Pano ve özel sütun oluşturma
 - Kart oluşturma, düzenleme, silme
-- Sütunlar arası sürükle bırak; klavye için kart ayrıntısında sütun seçimi
+- Sürükle bırak: sütuna bırakılan kart sona, bir kartın üstüne bırakılan kart onun önüne geçer; klavye için kart ayrıntısında sütun seçimi
+- Kart sırası veritabanında tutulur; taşıma pano satır kilidi altında tek transaction'da yapılır
 - Etiket, görevli, öncelik, son tarih ve arama
 - Pano bazında ilerleme özeti
 
@@ -77,7 +78,7 @@ Başarılı yanıtlar `{ "data": ... }`, hatalar `{ "error": "..." }` biçiminde
 | POST           | /api/boards/:id/columns | Sütun ekle                         |
 | POST           | /api/cards              | Kart ekle                          |
 | PATCH / DELETE | /api/cards/:id          | Kart düzenle / sil                 |
-| PATCH          | /api/cards/:id/move     | Aynı panoda sütun değiştir         |
+| PATCH          | /api/cards/:id/move     | columnId ve isteğe bağlı position  |
 
 ## Doğrulama
 
@@ -87,20 +88,7 @@ npm test
 npm run build
 ```
 
-Testler gerçek PostgreSQL üzerinde HTTP API ve kritik iş kurallarını doğrular. Test komutu kendine ait rastgele isimli bir veritabanı oluşturur, migration uygular ve test sonunda yalnızca bu veritabanını siler. Geliştirme worker’ı ve demo verileri testlere karışmaz. Yerel veritabanı kullanıcısında CREATEDB yetkisi gerekir; Compose ve CI kullanıcısında bu yetki vardır. CI şablonu migration, tip kontrolü, test ve build adımlarını içerir. Yerelde test öncesi `npm run setup` çalışmış olmalıdır.
-
-## GitHub Actions
-
-CI tanımı [docs/github-actions-ci.yml](docs/github-actions-ci.yml) içinde hazırdır. İlk gönderimde kullanılan GitHub bağlantısında workflow yazma yetkisi bulunmadığı için otomatik CI henüz etkin değildir. Yerel test ve build komutları çalışır.
-
-Workflow yazma yetkili bir GitHub oturumunda:
-
-```sh
-npm run ci:enable
-git add .github/workflows/ci.yml
-git commit -m "Enable CI"
-git push
-```
+Testler gerçek PostgreSQL üzerinde çalışır: kart ekleme, düzenleme ve silme, istenen sıraya taşıma, yirmi eşzamanlı taşımada kart kaybı ya da sıra boşluğu olmaması, eşzamanlı eklenen kartların ayrı sıra alması, panolar arası taşımanın reddi ve veritabanındaki sıra kısıtı. Test komutu rastgele isimli bir veritabanı oluşturur, migration uygular ve sonunda yalnızca bu veritabanını siler. Veritabanı kullanıcısında CREATEDB yetkisi gerekir (Compose kullanıcısında vardır). Yerelde test öncesi `npm run setup` çalışmış olmalıdır. Aynı adımlar her push'ta `.github/workflows/ci.yml` ile çalışır.
 
 ## Yapılandırma ve sınırlar
 
@@ -109,4 +97,4 @@ git push
 - Parola ve bağlantı bilgileri yalnızca yerel demo içindir; gerçek dağıtımda environment secret kullan. .env dosyaları Git'e eklenmez.
 - Üretim arayüzü için `frontend/dist` statik olarak sunulabilir. Aynı origin altında `/api` isteklerini Express sunucusuna yönlendir. Express'i `npm start -w backend` ile başlat; ters proxy/container kullanırken `HOST=0.0.0.0` değerini dağıtım ortamında tanımla.
 - Backend derlemesi ve Prisma migration işlemleri dağıtımda ayrı adımlardır. Sürümler package-lock.json ile sabitlenir; bu başlangıç Prisma 7.10.1 kullanır.
-- Sürükleme kartı hedef sütunun sonuna taşır; sütun içi özel sıralama bu sürümde yoktur. İlerleme, son sütundaki kart oranıdır. Görevli alanı metindir; kullanıcı hesabı değildir.
+- Taşıma isteğindeki `position`, kart çıkarıldıktan sonra hedef sütundaki sıfır tabanlı sıradır; verilmezse kart sona eklenir. Aynı panodaki sıra değişiklikleri pano satırı kilitlenerek sıraya sokulur ve `(columnId, position)` çifti veritabanında tekildir. Eşzamanlı iki taşımada son işlenen istek geçerli olur; kartlarda sürüm numarası yoktur. Sütunların sırası değiştirilemez. İlerleme, son sütundaki kart oranıdır. Görevli alanı metindir; kullanıcı hesabı değildir.

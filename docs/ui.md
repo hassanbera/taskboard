@@ -7,10 +7,9 @@ shadcn/ui kullanılır. Taş ve kiremit tonları, koyu proje şeridi ve Kanban s
 Tailwind semantic CSS variables; src/components/ui içindeki kopyalanmış shadcn bileşenleri.
 
 - Bileşen renkleri, tipografisi ve durumları kütüphanenin açık tema API’sinden yönetilir.
-- `src/styles.css` uygulamanın yerleşimini ve iş alanına özel kart/takvim geometrisini tanımlar.
-- Kütüphanenin ürettiği iç sınıflara bağlanan seçiciler, `::ng-deep` ve `!important` kullanılmaz.
-- Takvim randevuları ve sürüklenen Kanban kartları semantik iş alanı kontrolleridir; sabit yüksekliği olan standart aksiyon butonuna zorlanmaz.
-- Formların isimleri, doğrulama alanları ve HTTP sözleşmeleri korunur. Backend katmanları değişmez.
+- `src/styles.css` yalnızca yerleşimi ve Kanban sütunları ile kartlarının geometrisini tanımlar.
+- Kütüphanenin ürettiği iç sınıflara bağlanan seçiciler ve `!important` kullanılmaz.
+- Sürüklenen kart kendi başına bir düğmedir; yüksekliği içeriğine göre değişir.
 
 ## Kontrol
 
